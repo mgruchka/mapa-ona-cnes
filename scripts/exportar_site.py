@@ -37,12 +37,16 @@ def normalized_name(row):
 def eligible_for_map(row):
     classification = row["NOVA_CLASSIFICACAO_ESTABELECIMENTOS"].split(" - ", 1)[0]
     unit_type = row["TIPO_UNIDADE"].split(" - ", 1)[0]
+    name = normalized_name(row)
     if classification == "009" or unit_type == "43":
-        return "MANIPUL" in normalized_name(row)
+        return "MANIPUL" in name
     if classification == "004" or unit_type == "84":
-        name = normalized_name(row)
         return any(term in name for term in ("ESTERILIZ", "PROCESSAMENTO DE PRODUTOS",
                                              "LAVANDERIA", "PROCESSAMENTO DE ROUPA"))
+    if any(term in name for term in ("DIETOTERAP", "NUTRICION", "ENGENHARIA CLINICA",
+                                      "ESTERILIZ", "LAVANDERIA", "PROCESSAMENTO DE PRODUTOS",
+                                      "PROCESSAMENTO DE ROUPA")):
+        return True
     return classification not in EXCLUDED_CLASSES and unit_type not in EXCLUDED_TYPES
 
 
@@ -87,7 +91,10 @@ for row in cnes:
 
 
 index = []
+state_accredited = []
 for municipality, establishments in sorted(municipalities.items()):
+    state_accredited.extend({**row, "municipio": municipality}
+                            for row in establishments if row["servicos"])
     file_name = hashlib.sha1(municipality.encode("utf-8")).hexdigest()[:12] + ".json"
     positioned = [row["coordenadas"] for row in establishments if row["coordenadas"]]
     center = [
@@ -108,6 +115,9 @@ for municipality, establishments in sorted(municipalities.items()):
 
 (OUTPUT / "municipios.json").write_text(
     json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+)
+(OUTPUT / "estado_ona.json").write_text(
+    json.dumps(state_accredited, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
 )
 print(f"{len(index)} municipios, {len(cnes)} estabelecimentos, "
       f"{sum(bool(services[row['CNES']]) for row in cnes)} unidades acreditadas")

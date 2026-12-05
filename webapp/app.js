@@ -1,8 +1,9 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs';
 
-const elements = Object.fromEntries(['municipio', 'total', 'acreditados', 'busca', 'so-acreditados', 'aviso', 'lista', 'detalhes'].map(id => [id, document.getElementById(id)]));
+const elements = Object.fromEntries(['municipio', 'total', 'acreditados', 'busca', 'so-acreditados', 'servico-ona', 'aviso', 'lista', 'detalhes'].map(id => [id, document.getElementById(id)]));
 const numberFormat = new Intl.NumberFormat('pt-BR');
 let municipalities = [];
+let stateAccredited = [];
 let establishments = [];
 let byCnes = new Map();
 let selection = 0;
@@ -21,12 +22,6 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
 function collection(features) { return { type: 'FeatureCollection', features }; }
-function municipalityFeatures() {
-  return collection(municipalities.filter(item => item.centro).map(item => ({
-    type: 'Feature', geometry: { type: 'Point', coordinates: item.centro },
-    properties: { municipio: item.municipio, total: item.total, acreditados: item.acreditados }
-  })));
-}
 function unitFeatures(rows) {
   return collection(rows.filter(row => row.coordenadas).map(row => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: row.coordenadas },
@@ -36,29 +31,25 @@ function unitFeatures(rows) {
 function setStatus(message) { elements.aviso.textContent = message; }
 
 map.on('load', () => {
-  map.addSource('municipios', { type: 'geojson', data: collection([]) });
   map.addSource('unidades', { type: 'geojson', data: collection([]), cluster: true, clusterRadius: 42, clusterMaxZoom: 13 });
-  map.addLayer({ id: 'municipios', type: 'circle', source: 'municipios', paint: {
-    'circle-color': '#18654b', 'circle-opacity': .96,
-    'circle-radius': ['interpolate', ['linear'], ['get', 'total'], 1, 10, 30000, 30],
-    'circle-stroke-color': '#fff', 'circle-stroke-width': 2
-  }});
   map.addLayer({ id: 'grupos', type: 'circle', source: 'unidades', filter: ['has', 'point_count'], paint: {
-    'circle-color': '#2d6256', 'circle-opacity': .96,
-    'circle-radius': ['step', ['get', 'point_count'], 18, 100, 25, 1000, 32],
+    'circle-color': '#2166b1', 'circle-opacity': .92,
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 20, 13, 12],
     'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
   map.addLayer({ id: 'grupo-contagem', type: 'symbol', source: 'unidades', filter: ['has', 'point_count'], layout: {
     'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12
   }, paint: { 'text-color': '#fff' } });
-  map.addLayer({ id: 'unidades', type: 'circle', source: 'unidades', filter: ['!', ['has', 'point_count']], paint: {
-    'circle-color': ['case', ['==', ['get', 'acreditado'], 1], '#16834b', '#687d81'],
-    'circle-radius': 10,
-    'circle-opacity': .96, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2
+  map.addLayer({ id: 'unidades-cinza', type: 'circle', source: 'unidades', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'acreditado'], 0]], paint: {
+    'circle-color': '#687d81', 'circle-radius': 6.5,
+    'circle-opacity': .93, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5
   }});
-  map.on('click', 'municipios', event => { elements.municipio.value = event.features[0].properties.municipio; selectMunicipality(); });
-  map.on('click', 'unidades', event => showUnit(event.features[0].properties.cnes));
-  for (const layer of ['municipios', 'unidades']) {
+  map.addLayer({ id: 'unidades-verde', type: 'circle', source: 'unidades', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'acreditado'], 1]], paint: {
+    'circle-color': '#16834b', 'circle-radius': 10,
+    'circle-opacity': .97, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2
+  }});
+  for (const layer of ['unidades-cinza', 'unidades-verde']) {
+    map.on('click', layer, event => showUnit(event.features[0].properties.cnes));
     map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
   }
@@ -78,12 +69,22 @@ async function loadIndex() {
     }
     elements.total.textContent = numberFormat.format(municipalities.reduce((sum, item) => sum + item.total, 0));
     elements.acreditados.textContent = numberFormat.format(municipalities.reduce((sum, item) => sum + item.acreditados, 0));
-    map.getSource('municipios').setData(municipalityFeatures());
+    const stateResponse = await fetch('data/estado_ona.json');
+    if (!stateResponse.ok) throw new Error(`HTTP ${stateResponse.status}`);
+    stateAccredited = await stateResponse.json();
+    const services = [...new Set(stateAccredited.flatMap(row => row.servicos.map(service => service.servico.trim())))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    for (const service of services) {
+      const option = document.createElement('option');
+      option.value = service;
+      option.textContent = service;
+      elements['servico-ona'].append(option);
+    }
+    elements['servico-ona'].disabled = false;
     const requested = new URLSearchParams(location.search).get('municipio');
     if (municipalities.some(item => item.municipio === requested)) {
       elements.municipio.value = requested;
-      selectMunicipality();
     }
+    selectMunicipality();
   } catch (error) { setStatus(`Não foi possível carregar os dados: ${error.message}`); }
 }
 
@@ -97,17 +98,18 @@ async function selectMunicipality() {
   establishments = [];
   byCnes = new Map();
   elements.busca.value = '';
-  elements.busca.disabled = !item;
-  elements['so-acreditados'].checked = false;
+  elements.busca.disabled = false;
+  elements['so-acreditados'].checked = !item;
   elements['so-acreditados'].disabled = !item;
   elements.lista.replaceChildren();
   map.getSource('unidades').setData(collection([]));
-  map.setLayoutProperty('municipios', 'visibility', item ? 'none' : 'visible');
   if (!item) {
+    establishments = stateAccredited;
+    byCnes = new Map(establishments.map(row => [row.cnes, row]));
     elements.total.textContent = numberFormat.format(municipalities.reduce((sum, entry) => sum + entry.total, 0));
     elements.acreditados.textContent = numberFormat.format(municipalities.reduce((sum, entry) => sum + entry.acreditados, 0));
-    setStatus('Selecione um município para ver os estabelecimentos.');
     map.flyTo({ center: [-48.5, -22.65], zoom: 6 });
+    updateResults();
     return;
   }
   setStatus('Carregando estabelecimentos…');
@@ -128,8 +130,10 @@ async function selectMunicipality() {
 function updateResults() {
   const search = elements.busca.value.trim().toLocaleLowerCase('pt-BR');
   const accreditedOnly = elements['so-acreditados'].checked;
+  const selectedService = elements['servico-ona'].value;
   const rows = establishments.filter(row => (!accreditedOnly || row.servicos.length) &&
-    (!search || `${row.nome} ${row.cnes} ${row.endereco}`.toLocaleLowerCase('pt-BR').includes(search)));
+    (!selectedService || row.servicos.some(service => service.servico.trim() === selectedService)) &&
+    (!search || `${row.nome} ${row.cnes} ${row.endereco} ${row.municipio || ''}`.toLocaleLowerCase('pt-BR').includes(search)));
   map.getSource('unidades').setData(unitFeatures(rows));
   const missing = rows.filter(row => !row.coordenadas).length;
   setStatus(`${numberFormat.format(rows.length)} unidades no filtro. ${missing ? `${missing} sem ponto preciso, disponíveis na lista.` : ''}`);
@@ -154,7 +158,7 @@ function showUnit(cnes) {
   const heading = document.createElement('h2');
   heading.textContent = row.nome;
   panel.append(heading);
-  for (const value of [row.tipo, `${row.endereco} · CEP ${row.cep}`, `CNES ${row.cnes}`]) {
+  for (const value of [row.tipo, row.municipio, `${row.endereco} · CEP ${row.cep}`, `CNES ${row.cnes}`].filter(Boolean)) {
     const paragraph = document.createElement('p');
     paragraph.textContent = value;
     panel.append(paragraph);
@@ -183,3 +187,4 @@ function showUnit(cnes) {
 elements.municipio.addEventListener('change', selectMunicipality);
 elements.busca.addEventListener('input', updateResults);
 elements['so-acreditados'].addEventListener('change', updateResults);
+elements['servico-ona'].addEventListener('change', updateResults);

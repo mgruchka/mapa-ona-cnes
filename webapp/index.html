@@ -23,12 +23,14 @@
       <label for="busca">Buscar estabelecimento</label>
       <input id="busca" type="search" placeholder="Nome, CNES ou endereço" disabled>
       <label class="checkbox"><input id="so-acreditados" type="checkbox" disabled> Só com vínculo ONA confirmado</label>
-      <p id="aviso" class="notice" role="status">Selecione um município para ver os estabelecimentos.</p>
+      <label for="servico-ona">Tipo de serviço ONA</label>
+      <select id="servico-ona" disabled><option value="">Todos os serviços</option></select>
+      <p id="aviso" class="notice" role="status">Carregando a visão estadual…</p>
       <div id="lista" class="list"></div>
     </aside>
     <section class="map-area" aria-label="Mapa dos estabelecimentos">
       <div id="mapa"></div>
-      <div class="legend"><span class="dot green"></span> Vínculo ONA identificado <span class="dot gray"></span> Sem vínculo identificado</div>
+      <div class="legend"><span class="dot green"></span> Vínculo ONA identificado <span class="dot gray"></span> Sem vínculo identificado <span class="dot blue"></span> Grupo de pontos</div>
     </section>
     <aside id="detalhes" class="details" aria-live="polite">
       <h2>Detalhes da unidade</h2>
