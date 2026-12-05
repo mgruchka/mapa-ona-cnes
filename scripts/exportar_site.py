@@ -7,6 +7,8 @@ from collections import defaultdict
 from pathlib import Path
 import unicodedata
 
+from validar_geografia import contains_geometry, distance_to_geometry_km, municipal_geometries
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -135,17 +137,66 @@ def coordinate(row):
     return None
 
 
+def address_key(row):
+    number = row["NUMERO"].strip().upper()
+    if not row["CEP"] or not row["LOGRADOURO"] or number in {"", "0", "S/N", "SN", "S N"}:
+        return None
+    return (row["IBGE"], row["CEP"], row["LOGRADOURO"].strip().upper(), number)
+
+
+geometries = municipal_geometries()
+trusted_addresses = defaultdict(list)
+for row in cnes:
+    point = coordinate(row)
+    key = address_key(row)
+    if point and key and contains_geometry(geometries[row["IBGE"]], *point):
+        trusted_addresses[key].append(point)
+
+
+def validated_coordinate(row):
+    point = coordinate(row)
+    if point is None:
+        return None, "sem_coordenadas", None
+    geometry = geometries[row["IBGE"]]
+    if contains_geometry(geometry, *point):
+        return point, None, None
+    distance = distance_to_geometry_km(geometry, *point)
+    if distance < 2:
+        return point, None, None
+    key = address_key(row)
+    references = trusted_addresses.get(key, []) if key else []
+    if references:
+        longitude = sorted(ref[0] for ref in references)[len(references) // 2]
+        latitude = sorted(ref[1] for ref in references)[len(references) // 2]
+        if all(abs(ref[0] - longitude) < 0.005 and abs(ref[1] - latitude) < 0.005
+               for ref in references):
+            return [longitude, latitude], "corrigido_mesmo_endereco", distance
+    return None, "fora_do_municipio", distance
+
+
 municipalities = defaultdict(list)
+coordinate_review = []
 for row in cnes:
     address = ", ".join(part for part in [row["LOGRADOURO"], row["NUMERO"]] if part)
     categories = cnes_categories(row)
+    position, position_status, distance = validated_coordinate(row)
+    if position_status:
+        coordinate_review.append({
+            "cnes": row["CNES"], "municipio": row["MUNICIPIO"],
+            "endereco": address, "cep": row["CEP"],
+            "status": position_status,
+            "distancia_municipio_km": "" if distance is None else round(distance, 1),
+            "latitude_original": row["LATITUDE"], "longitude_original": row["LONGITUDE"],
+            "latitude_mapa": "" if position is None else position[1],
+            "longitude_mapa": "" if position is None else position[0],
+        })
     municipalities[row["MUNICIPIO"]].append({
         "cnes": row["CNES"],
         "nome": row["NOME_FANTASIA"],
         "tipo": row["TIPO_UNIDADE"],
         "endereco": address,
         "cep": row["CEP"],
-        "coordenadas": coordinate(row),
+        "coordenadas": position,
         "servicos": services[row["CNES"]],
         "compativeis": [name for name in service_names
                         if service_categories[name] in categories],
@@ -181,5 +232,11 @@ for municipality, establishments in sorted(municipalities.items()):
 (OUTPUT / "estado_todos.json").write_text(
     json.dumps(state_establishments, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
 )
+with (DATA_DIR / "revisao_coordenadas.csv").open("w", encoding="utf-8-sig", newline="") as output:
+    writer = csv.DictWriter(output, fieldnames=list(coordinate_review[0]), delimiter=";")
+    writer.writeheader()
+    writer.writerows(coordinate_review)
 print(f"{len(index)} municipios, {len(cnes)} estabelecimentos, "
-      f"{sum(bool(services[row['CNES']]) for row in cnes)} unidades acreditadas")
+      f"{sum(bool(services[row['CNES']]) for row in cnes)} unidades acreditadas, "
+      f"{sum(row['status'] == 'corrigido_mesmo_endereco' for row in coordinate_review)} pontos corrigidos, "
+      f"{sum(row['status'] == 'fora_do_municipio' for row in coordinate_review)} pontos omitidos")

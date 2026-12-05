@@ -1,8 +1,12 @@
 # Painel público ONA × CNES em São Paulo
 
-O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência 202609 e os vínculos ONA confirmados e vigentes em 05/12/2026. A visão estadual mostra todas as unidades do recorte CNES, permite navegar pelos grupos com zoom e filtrar vínculos ONA ou tipo de serviço. A seleção de um município mantém as mesmas ferramentas. As seis unidades com coordenadas insuficientes continuam acessíveis na lista.
+O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência 202609 e os vínculos ONA confirmados e vigentes em 05/12/2026. A visão estadual mostra todas as unidades do recorte CNES, permite navegar pelos grupos com zoom e filtrar vínculos ONA ou tipo de serviço. A seleção de um município mantém as mesmas ferramentas. As unidades sem coordenada confiável continuam acessíveis na lista e na busca.
 
 O filtro de tipo usa os nomes de serviço da base ONA. Para unidades sem vínculo, a compatibilidade é estimada pela classificação CNES, pelo tipo de unidade e por termos no nome. Ela ajuda a localizar possíveis prestadores desse serviço e não representa acreditação ou comprovação de que o serviço é oferecido. A visão estadual carrega `webapp/data/estado_todos.json`, gerado pelo exportador.
+
+## Validação das coordenadas
+
+O exportador compara cada ponto com o polígono do município informado no CNES, usando a [malha municipal 2024 do IBGE](https://servicodados.ibge.gov.br/api/v3/malhas/estados/35?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao=municipio), salva em `data/malha_sp_ibge.geojson`. Pontos fora do polígono por menos de 2 km permanecem devido à resolução da malha e às divisas municipais. Quando a distância é maior, o ponto só é corrigido se outra unidade no mesmo município, CEP, logradouro e número tiver coordenadas dentro do polígono e as referências concordarem entre si. Os demais pontos ficam sem marcador preciso. O relatório `data/revisao_coordenadas.csv` registra as correções e omissões para revisão manual. Os CSVs originais não são alterados.
 
 Na versão `v3`, arraste as divisórias entre filtros, mapa e informações para ajustar as larguras. As divisórias também respondem às setas do teclado quando recebem foco. O botão **Tela cheia** expande o mapa; pressione Esc ou use o mesmo botão para voltar.
 
