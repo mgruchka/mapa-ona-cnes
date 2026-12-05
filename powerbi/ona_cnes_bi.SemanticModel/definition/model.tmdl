@@ -1,0 +1,22 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["public bi_estabelecimentos","public bi_municipios","public bi_servicos_ona"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'public bi_estabelecimentos'
+ref table 'public bi_municipios'
+ref table 'public bi_servicos_ona'
+ref table DateTableTemplate_5357fe6d-00bf-44ab-9bcf-29ddf90d7e63
+ref table LocalDateTable_5da0fae2-c19f-4317-a283-9ec70480f9c5
+
+ref cultureInfo pt-BR

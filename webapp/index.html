@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estabelecimentos de saúde e acreditação ONA em SP</title>
+  <link href="vendor/maplibre-gl.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>Saúde e acreditação ONA em São Paulo</h1>
+    <p>Estabelecimentos ativos no CNES, competência 202609. Vínculos ONA vigentes em 05/12/2026.</p>
+  </header>
+  <main>
+    <aside class="controls">
+      <label for="municipio">Município</label>
+      <select id="municipio"><option value="">Visão estadual</option></select>
+      <div class="stats" aria-live="polite">
+        <div><strong id="total">—</strong><span>Estabelecimentos</span></div>
+        <div><strong id="acreditados">—</strong><span>Com vínculo ONA identificado</span></div>
+      </div>
+      <label for="busca">Buscar estabelecimento</label>
+      <input id="busca" type="search" placeholder="Nome, CNES ou endereço" disabled>
+      <label class="checkbox"><input id="so-acreditados" type="checkbox" disabled> Só com vínculo ONA confirmado</label>
+      <p id="aviso" class="notice" role="status">Selecione um município para ver os estabelecimentos.</p>
+      <div id="lista" class="list"></div>
+    </aside>
+    <section class="map-area" aria-label="Mapa dos estabelecimentos">
+      <div id="mapa"></div>
+      <div class="legend"><span class="dot green"></span> Vínculo ONA identificado <span class="dot gray"></span> Sem vínculo identificado</div>
+    </section>
+    <aside id="detalhes" class="details" aria-live="polite">
+      <h2>Detalhes da unidade</h2>
+      <p>Selecione um ponto ou uma unidade da lista.</p>
+    </aside>
+  </main>
+  <footer>Fontes: CNES (setembro de 2026) e Mapa da Acreditação ONA (consulta de 05/12/2026). Verde indica vínculo identificado e vigente por CNPJ ou por município e similaridade de nome de ao menos 0,70. Ausência de vínculo não comprova ausência de acreditação. Mapa-base © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

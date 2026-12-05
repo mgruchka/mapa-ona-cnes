@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ona_cnes_bi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "65611bec-d59d-4e7b-84c2-407797f06208"
+  }
+}

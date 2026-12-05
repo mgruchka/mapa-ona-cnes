@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "ficha_servicos",
+  "position": {
+    "x": 1180,
+    "y": 750,
+    "z": 1,
+    "width": 710,
+    "height": 220
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_servicos_ona"
+                    }
+                  },
+                  "Property": "tipo_servico"
+                }
+              },
+              "queryRef": "public bi_servicos_ona.tipo_servico",
+              "nativeQueryRef": "tipo_servico",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_servicos_ona"
+                    }
+                  },
+                  "Property": "certificacao"
+                }
+              },
+              "queryRef": "public bi_servicos_ona.certificacao",
+              "nativeQueryRef": "certificacao",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_servicos_ona"
+                    }
+                  },
+                  "Property": "qualificacao"
+                }
+              },
+              "queryRef": "public bi_servicos_ona.qualificacao",
+              "nativeQueryRef": "qualificacao",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_servicos_ona"
+                    }
+                  },
+                  "Property": "validade"
+                }
+              },
+              "queryRef": "public bi_servicos_ona.validade",
+              "nativeQueryRef": "validade",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

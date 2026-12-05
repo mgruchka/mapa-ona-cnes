@@ -1,0 +1,173 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "mapa_estabelecimentos",
+  "position": {
+    "x": 510,
+    "y": 70,
+    "z": 1,
+    "width": 1380,
+    "height": 660
+  },
+  "visual": {
+    "visualType": "azureMap",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "cnes"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.cnes",
+              "nativeQueryRef": "cnes",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "latitude_mapa"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.latitude_mapa",
+              "nativeQueryRef": "latitude_mapa",
+              "active": true
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "longitude_mapa"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.longitude_mapa",
+              "nativeQueryRef": "longitude_mapa",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "situacao_ona"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.situacao_ona",
+              "nativeQueryRef": "situacao_ona",
+              "active": true
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "nome_fantasia"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.nome_fantasia",
+              "nativeQueryRef": "nome_fantasia",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "endereco"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.endereco",
+              "nativeQueryRef": "endereco",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "tipo_unidade"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.tipo_unidade",
+              "nativeQueryRef": "tipo_unidade",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "servicos_ona"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.servicos_ona",
+              "nativeQueryRef": "servicos_ona",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "cnes"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.cnes",
+              "nativeQueryRef": "cnes",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

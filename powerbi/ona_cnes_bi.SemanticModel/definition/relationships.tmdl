@@ -1,0 +1,12 @@
+relationship caae556d-b3c5-481a-a36c-bca0ce6b6f00
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'public bi_servicos_ona'.validade
+	toColumn: LocalDateTable_5da0fae2-c19f-4317-a283-9ec70480f9c5.Date
+
+relationship AutoDetected_a3bf91b4-0fbc-4d73-ab63-c063ec097b95
+	fromColumn: 'public bi_servicos_ona'.cnes
+	toColumn: 'public bi_estabelecimentos'.cnes
+
+relationship AutoDetected_d19ae599-3a03-4181-856d-ea4e33c518bf
+	fromColumn: 'public bi_estabelecimentos'.municipio
+	toColumn: 'public bi_municipios'.municipio

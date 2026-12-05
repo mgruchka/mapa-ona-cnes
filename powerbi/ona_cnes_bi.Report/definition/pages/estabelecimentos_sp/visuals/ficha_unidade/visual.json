@@ -1,0 +1,82 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "ficha_unidade",
+  "position": {
+    "x": 510,
+    "y": 750,
+    "z": 1,
+    "width": 650,
+    "height": 220
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "nome_fantasia"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.nome_fantasia",
+              "nativeQueryRef": "nome_fantasia",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "endereco"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.endereco",
+              "nativeQueryRef": "endereco",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "tipo_unidade"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.tipo_unidade",
+              "nativeQueryRef": "tipo_unidade",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "servicos_ona"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.servicos_ona",
+              "nativeQueryRef": "servicos_ona",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

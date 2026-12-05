@@ -1,0 +1,154 @@
+table 'public bi_estabelecimentos'
+	lineageTag: 3bf24aa6-262b-499d-8006-ee0b3c1f89f2
+
+	column cnes
+		dataType: string
+		lineageTag: c5b30abb-1d07-4301-8942-4311fc59adfd
+		summarizeBy: none
+		sourceColumn: cnes
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 829509ec-ebaf-4f2d-9fee-d5bbf2aa0751
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column cnpj
+		dataType: string
+		lineageTag: 6c63ca34-acb4-4eb9-8484-2bde5ce270e5
+		summarizeBy: none
+		sourceColumn: cnpj
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_fantasia
+		dataType: string
+		lineageTag: 854bbb3b-5401-41ed-a467-6d92c3c8d160
+		summarizeBy: none
+		sourceColumn: nome_fantasia
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_empresarial
+		dataType: string
+		lineageTag: a8ba10bc-6dd3-40d9-b12e-615f43327715
+		summarizeBy: none
+		sourceColumn: nome_empresarial
+
+		annotation SummarizationSetBy = Automatic
+
+	column municipio
+		dataType: string
+		lineageTag: 3f18a408-4521-4345-b009-a1d77a023b44
+		summarizeBy: none
+		sourceColumn: municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf
+		dataType: string
+		lineageTag: 6203a842-b321-437e-83ed-79004bdbb598
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_unidade
+		dataType: string
+		lineageTag: 3d7d59db-755a-4aa6-8066-ca4789eca98b
+		summarizeBy: none
+		sourceColumn: tipo_unidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column endereco
+		dataType: string
+		lineageTag: 13ea37f7-ceac-4174-b591-d91d0e1af3ac
+		summarizeBy: none
+		sourceColumn: endereco
+
+		annotation SummarizationSetBy = Automatic
+
+	column complemento
+		dataType: string
+		lineageTag: a423a580-172c-4705-99aa-d56ee8342a6e
+		summarizeBy: none
+		sourceColumn: complemento
+
+		annotation SummarizationSetBy = Automatic
+
+	column cep
+		dataType: string
+		lineageTag: 55dd5986-9177-4f6f-af50-561e474b8192
+		summarizeBy: none
+		sourceColumn: cep
+
+		annotation SummarizationSetBy = Automatic
+
+	column localizacao
+		dataType: string
+		lineageTag: 26b8a9b8-858d-4945-8f0d-4bddc2b1102d
+		summarizeBy: none
+		sourceColumn: localizacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude_mapa
+		dataType: double
+		lineageTag: aaab6a2b-7d41-4d29-ac66-1a89ec52e651
+		summarizeBy: sum
+		sourceColumn: latitude_mapa
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude_mapa
+		dataType: double
+		lineageTag: 99adb081-3fe1-4a4c-8377-b83c65cec35a
+		summarizeBy: sum
+		sourceColumn: longitude_mapa
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column situacao_ona
+		dataType: string
+		lineageTag: 53e3435b-534c-4405-9471-8cb5ac3045fb
+		summarizeBy: none
+		sourceColumn: situacao_ona
+
+		annotation SummarizationSetBy = Automatic
+
+	column servicos_acreditados
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a7cb1ec-3df8-425e-b7a7-348f7bd926a7
+		summarizeBy: sum
+		sourceColumn: servicos_acreditados
+
+		annotation SummarizationSetBy = Automatic
+
+	column servicos_ona
+		dataType: string
+		lineageTag: 9436e643-dc80-4e9f-b285-8d9fdb88f668
+		summarizeBy: none
+		sourceColumn: servicos_ona
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'public bi_estabelecimentos' = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5432", "ona_cnes"),
+				    public_bi_estabelecimentos = Fonte{[Schema="public",Item="bi_estabelecimentos"]}[Data]
+				in
+				    public_bi_estabelecimentos
+
+	annotation PBI_ResultType = Table

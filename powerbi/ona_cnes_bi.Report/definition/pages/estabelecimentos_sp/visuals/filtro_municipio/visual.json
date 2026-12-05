@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "filtro_municipio",
+  "position": {
+    "x": 20,
+    "y": 70,
+    "z": 1,
+    "width": 470,
+    "height": 120
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "municipio"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.municipio",
+              "nativeQueryRef": "municipio",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

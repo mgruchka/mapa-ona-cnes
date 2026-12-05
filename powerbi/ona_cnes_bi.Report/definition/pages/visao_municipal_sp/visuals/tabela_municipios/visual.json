@@ -1,0 +1,67 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "tabela_municipios",
+  "position": {
+    "x": 1240,
+    "y": 70,
+    "z": 1,
+    "width": 650,
+    "height": 850
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_municipios"
+                    }
+                  },
+                  "Property": "municipio"
+                }
+              },
+              "queryRef": "public bi_municipios.municipio",
+              "nativeQueryRef": "municipio",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_municipios"
+                    }
+                  },
+                  "Property": "estabelecimentos"
+                }
+              },
+              "queryRef": "public bi_municipios.estabelecimentos",
+              "nativeQueryRef": "estabelecimentos",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_municipios"
+                    }
+                  },
+                  "Property": "acreditados"
+                }
+              },
+              "queryRef": "public bi_municipios.acreditados",
+              "nativeQueryRef": "acreditados",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

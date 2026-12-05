@@ -1,0 +1,43 @@
+# Painel público ONA × CNES em São Paulo
+
+O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência 202609 e os vínculos ONA confirmados e vigentes em 05/12/2026. A página estadual apresenta os municípios. A seleção de um município carrega seus estabelecimentos, com busca, filtro de acreditação e detalhes por unidade. As seis unidades com coordenadas insuficientes continuam acessíveis na lista.
+
+## Atualizar os dados do site
+
+Na raiz do projeto, execute:
+
+```powershell
+python scripts/transformar_csv.py
+python scripts/vincular_ona_cnes.py
+python scripts/preparar_revisao.py
+python scripts/resolver_pendentes.py
+python scripts/exportar_site.py
+```
+
+O exportador lê `data/vinculos_ona_cnes_revisados.csv` quando disponível e inclui somente linhas com `status=confirmado`. Os arquivos em `webapp/data/` contêm apenas nome, tipo, endereço, CEP, coordenadas e serviços vinculados. O site não se conecta ao PostgreSQL nem contém sua senha.
+
+A resolução automática dos pendentes exige município igual e `similaridade_nome >= 0,70`. Entre candidatos elegíveis, escolhe o maior escore. Empates no maior escore e casos sem candidato elegível permanecem pendentes. A similaridade é calculada entre o nome ONA e o nome fantasia CNES. O pareamento por nome pode associar CNPJs diferentes; a regra e suas limitações devem acompanhar qualquer apresentação dos números.
+
+## Revisar vínculos pendentes
+
+`python scripts/preparar_revisao.py` cria `data/revisao_pendentes.csv`, com até três candidatos por registro ONA. Abra o CSV no Excel usando **Dados → De Texto/CSV**, delimitador `;` e tipos de CNES/CNPJ como **Texto**, para preservar zeros iniciais. Filtre `motivo_pendencia` e examine `nome_ona`, `cidade_ona`, `cnpj_ona`, `servico_ona` contra nome, município, CNPJ, tipo e endereço do CNES.
+
+Para uma revisão manual futura, escreva `confirmar` na coluna `decisao` de uma única linha para aquele `ona_id` e registre na coluna `evidencia` a fonte que identifica a unidade e o serviço. Use `ambiguo` quando dois ou mais candidatos continuarem possíveis. Use `sem_vinculo` quando a pesquisa não sustentar uma correspondência. Deixe as demais linhas do mesmo `ona_id` sem decisão. Se nenhum candidato for adequado, pesquise a unidade no CNES, preencha `cnes_sugerido` e os dados da unidade na linha do registro ONA antes de marcar `confirmar`.
+
+Salve como CSV UTF-8 delimitado por `;` em `data/revisao_pendentes.csv` e execute `python scripts/aplicar_revisao.py`. O script rejeita decisões duplicadas, evidência vazia e CNES inexistente. Ele gera `data/vinculos_ona_cnes_revisados.csv`. Depois execute `python scripts/exportar_site.py` para atualizar o painel. Para sincronizar o PostgreSQL, execute `sql/05_revisoes.sql` com `psql` a partir da raiz do repositório após gerar o CSV revisado.
+
+## Testar localmente
+
+```powershell
+python -m http.server 8765 --directory webapp
+```
+
+Abra `http://localhost:8765/`. Para testar a maior cidade diretamente, abra `http://localhost:8765/?municipio=SAO%20PAULO`.
+
+## Publicar no GitHub Pages
+
+Este repositório usa o workflow `.github/workflows/pages.yml` para publicar somente `webapp/`. Em **Settings → Pages**, selecione **GitHub Actions** como fonte. Um push para `main` enviará o site para o endereço exibido pelo GitHub. Os CSVs e XLSX originais estão excluídos de novos commits pelo `.gitignore`. Os dados do painel em `webapp/data/` serão públicos.
+
+O mapa usa MapLibre GL JS incluído em `webapp/vendor/` e mosaicos do OpenStreetMap. Preserve a atribuição exibida no mapa. Para uma apresentação, abra o link publicado antes e confirme que os mosaicos carregam.
+
+O projeto Power BI em `powerbi/` permanece disponível para edição local. O site em `webapp/` é a versão publicável com conta pessoal.

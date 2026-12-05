@@ -1,0 +1,67 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "lista_estabelecimentos",
+  "position": {
+    "x": 20,
+    "y": 210,
+    "z": 1,
+    "width": 470,
+    "height": 760
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "cnes"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.cnes",
+              "nativeQueryRef": "cnes",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "nome_fantasia"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.nome_fantasia",
+              "nativeQueryRef": "nome_fantasia",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_estabelecimentos"
+                    }
+                  },
+                  "Property": "situacao_ona"
+                }
+              },
+              "queryRef": "public bi_estabelecimentos.situacao_ona",
+              "nativeQueryRef": "situacao_ona",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

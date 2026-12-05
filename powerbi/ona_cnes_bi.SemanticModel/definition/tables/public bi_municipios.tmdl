@@ -1,0 +1,39 @@
+table 'public bi_municipios'
+	lineageTag: b7d80f7d-bbb5-4e99-a8ec-156861faf105
+
+	column municipio
+		dataType: string
+		lineageTag: 6eadf7e2-e360-444a-bd3e-a2e248bdf727
+		summarizeBy: none
+		sourceColumn: municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column estabelecimentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 94f640b1-d655-42e8-b98e-5bc9d97bd6be
+		summarizeBy: none
+		sourceColumn: estabelecimentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column acreditados
+		dataType: int64
+		formatString: 0
+		lineageTag: 3de1ac7f-7a61-45d7-9cc4-162100a9e3f7
+		summarizeBy: none
+		sourceColumn: acreditados
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'public bi_municipios' = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5432", "ona_cnes"),
+				    public_bi_municipios = Fonte{[Schema="public",Item="bi_municipios"]}[Data]
+				in
+				    public_bi_municipios
+
+	annotation PBI_ResultType = Table

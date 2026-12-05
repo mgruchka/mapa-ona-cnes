@@ -1,0 +1,87 @@
+"""Gera os arquivos públicos do painel a partir dos CSVs revisados."""
+
+import csv
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+OUTPUT = ROOT / "webapp/data"
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+
+def read_csv(path):
+    with open(path, encoding="utf-8-sig", newline="") as source:
+        return list(csv.DictReader(source, delimiter=";"))
+
+
+ona = read_csv(DATA_DIR / "mapa_acreditacao.csv")
+links_path = DATA_DIR / "vinculos_ona_cnes_revisados.csv"
+links = read_csv(links_path if links_path.exists() else DATA_DIR / "vinculos_ona_cnes_propostos.csv")
+cnes = read_csv(DATA_DIR / "cnes_estabelecimentos_sp.csv")
+services = defaultdict(list)
+for link in links:
+    if link["status"] != "confirmado":
+        continue
+    record = ona[int(link["ona_id"]) - 1]
+    services[link["cnes"]].append({
+        "servico": record["Tipo de serviço"].strip(),
+        "qualificacao": record["Qualificação"].strip(),
+        "certificacao": record["Certificação"].strip(),
+        "validade": record["Validade"],
+    })
+
+
+def coordinate(row):
+    try:
+        latitude = float(row["LATITUDE"])
+        longitude = float(row["LONGITUDE"])
+    except ValueError:
+        return None
+    if -25.4 <= latitude <= -19.7 and -53.2 <= longitude <= -44.1:
+        return [round(longitude, 6), round(latitude, 6)]
+    return None
+
+
+municipalities = defaultdict(list)
+for row in cnes:
+    address = ", ".join(part for part in [row["LOGRADOURO"], row["NUMERO"]] if part)
+    municipalities[row["MUNICIPIO"]].append({
+        "cnes": row["CNES"],
+        "nome": row["NOME_FANTASIA"],
+        "tipo": row["TIPO_UNIDADE"],
+        "endereco": address,
+        "cep": row["CEP"],
+        "coordenadas": coordinate(row),
+        "servicos": services[row["CNES"]],
+    })
+
+
+index = []
+for municipality, establishments in sorted(municipalities.items()):
+    file_name = hashlib.sha1(municipality.encode("utf-8")).hexdigest()[:12] + ".json"
+    positioned = [row["coordenadas"] for row in establishments if row["coordenadas"]]
+    center = [
+        round(sum(point[0] for point in positioned) / len(positioned), 6),
+        round(sum(point[1] for point in positioned) / len(positioned), 6),
+    ] if positioned else None
+    index.append({
+        "municipio": municipality,
+        "arquivo": file_name,
+        "total": len(establishments),
+        "acreditados": sum(bool(row["servicos"]) for row in establishments),
+        "sem_coordenadas": len(establishments) - len(positioned),
+        "centro": center,
+    })
+    (OUTPUT / file_name).write_text(
+        json.dumps(establishments, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+
+(OUTPUT / "municipios.json").write_text(
+    json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+)
+print(f"{len(index)} municipios, {len(cnes)} estabelecimentos, "
+      f"{sum(bool(items) for items in services.values())} unidades acreditadas")

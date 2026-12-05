@@ -1,0 +1,86 @@
+table 'public bi_servicos_ona'
+	lineageTag: dfd6884d-05ef-4cff-9f1f-718caeff5ae7
+
+	column cnes
+		dataType: string
+		lineageTag: 7f7e1510-5b12-40ed-a57e-dc575a144b8a
+		summarizeBy: none
+		sourceColumn: cnes
+
+		annotation SummarizationSetBy = Automatic
+
+	column ona_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 46f321f3-e279-4bdd-beb2-130a7a106bbf
+		summarizeBy: sum
+		sourceColumn: ona_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_ona
+		dataType: string
+		lineageTag: 6312f125-2030-49bd-b78e-811259f99490
+		summarizeBy: none
+		sourceColumn: nome_ona
+
+		annotation SummarizationSetBy = Automatic
+
+	column cidade_ona
+		dataType: string
+		lineageTag: 213b5d8f-f2cc-4e88-9009-f9a0c854eaa0
+		summarizeBy: none
+		sourceColumn: cidade_ona
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_servico
+		dataType: string
+		lineageTag: 5917b4a2-032b-4ddc-9819-7f66b8776586
+		summarizeBy: none
+		sourceColumn: tipo_servico
+
+		annotation SummarizationSetBy = Automatic
+
+	column certificacao
+		dataType: string
+		lineageTag: 4b807691-c93c-4b64-84b7-78f50f60b07e
+		summarizeBy: none
+		sourceColumn: certificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column qualificacao
+		dataType: string
+		lineageTag: c670725b-b933-4356-89b6-0fd09cfd00ca
+		summarizeBy: none
+		sourceColumn: qualificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column validade
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7f333ad8-fd35-44dc-bc9a-7d83540809a8
+		summarizeBy: none
+		sourceColumn: validade
+
+		variation Variação
+			isDefault
+			relationship: caae556d-b3c5-481a-a36c-bca0ce6b6f00
+			defaultHierarchy: LocalDateTable_5da0fae2-c19f-4317-a283-9ec70480f9c5.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'public bi_servicos_ona' = m
+		mode: import
+		source =
+				let
+				    Fonte = PostgreSQL.Database("127.0.0.1:5432", "ona_cnes"),
+				    public_bi_servicos_ona = Fonte{[Schema="public",Item="bi_servicos_ona"]}[Data]
+				in
+				    public_bi_servicos_ona
+
+	annotation PBI_ResultType = Table

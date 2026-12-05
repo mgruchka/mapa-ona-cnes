@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "mapa_municipios",
+  "position": {
+    "x": 20,
+    "y": 70,
+    "z": 1,
+    "width": 1200,
+    "height": 850
+  },
+  "visual": {
+    "visualType": "azureMap",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_municipios"
+                    }
+                  },
+                  "Property": "municipio"
+                }
+              },
+              "queryRef": "public bi_municipios.municipio",
+              "nativeQueryRef": "municipio",
+              "active": true
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_municipios"
+                    }
+                  },
+                  "Property": "estabelecimentos"
+                }
+              },
+              "queryRef": "public bi_municipios.estabelecimentos",
+              "nativeQueryRef": "estabelecimentos",
+              "active": true
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "public bi_municipios"
+                    }
+                  },
+                  "Property": "acreditados"
+                }
+              },
+              "queryRef": "public bi_municipios.acreditados",
+              "nativeQueryRef": "acreditados",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}
