@@ -232,6 +232,13 @@ for municipality, establishments in sorted(municipalities.items()):
 (OUTPUT / "estado_todos.json").write_text(
     json.dumps(state_establishments, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
 )
+with (DATA_DIR / "cnes_mapa.csv").open("w", encoding="utf-8", newline="") as output:
+    writer = csv.writer(output, delimiter=";")
+    writer.writerow(["cnes", "latitude_mapa", "longitude_mapa"])
+    for row in state_establishments:
+        point = row["coordenadas"]
+        writer.writerow([row["cnes"], "" if point is None else point[1],
+                         "" if point is None else point[0]])
 with (DATA_DIR / "revisao_coordenadas.csv").open("w", encoding="utf-8-sig", newline="") as output:
     writer = csv.DictWriter(output, fieldnames=list(coordinate_review[0]), delimiter=";")
     writer.writeheader()

@@ -32,33 +32,43 @@ function setStatus(message) { elements.aviso.textContent = message; }
 
 map.on('load', () => {
   map.addSource('unidades', { type: 'geojson', data: collection([]), cluster: true, clusterRadius: 42, clusterMaxZoom: 13 });
-  map.addLayer({ id: 'grupos', type: 'circle', source: 'unidades', filter: ['has', 'point_count'], paint: {
+  map.addLayer({ id: 'grupos', type: 'circle', source: 'unidades', maxzoom: 14, filter: ['has', 'point_count'], paint: {
     'circle-color': '#2166b1', 'circle-opacity': .92,
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 20, 13, 12],
     'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
-  map.addLayer({ id: 'grupo-contagem', type: 'symbol', source: 'unidades', filter: ['has', 'point_count'], layout: {
+  map.addLayer({ id: 'grupo-contagem', type: 'symbol', source: 'unidades', maxzoom: 14, filter: ['has', 'point_count'], layout: {
     'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12
   }, paint: { 'text-color': '#fff' } });
-  map.addLayer({ id: 'unidades-cinza', type: 'circle', source: 'unidades', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'acreditado'], 0]], paint: {
+  map.addLayer({ id: 'grupo-unitario', type: 'circle', source: 'unidades', maxzoom: 14, filter: ['!', ['has', 'point_count']], paint: {
+    'circle-color': '#2166b1', 'circle-opacity': .92,
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 20, 13, 12],
+    'circle-stroke-color': '#fff', 'circle-stroke-width': 2
+  }});
+  map.addLayer({ id: 'grupo-unitario-contagem', type: 'symbol', source: 'unidades', maxzoom: 14, filter: ['!', ['has', 'point_count']], layout: {
+    'text-field': '1', 'text-size': 12
+  }, paint: { 'text-color': '#fff' } });
+  map.addLayer({ id: 'unidades-cinza', type: 'circle', source: 'unidades', minzoom: 14, filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'acreditado'], 0]], paint: {
     'circle-color': '#687d81', 'circle-radius': 6.5,
     'circle-opacity': .93, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5
   }});
-  map.addLayer({ id: 'unidades-verde', type: 'circle', source: 'unidades', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'acreditado'], 1]], paint: {
+  map.addLayer({ id: 'unidades-verde', type: 'circle', source: 'unidades', minzoom: 14, filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'acreditado'], 1]], paint: {
     'circle-color': '#16834b', 'circle-radius': 10,
     'circle-opacity': .97, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
   map.on('click', async event => {
-    const feature = map.queryRenderedFeatures(event.point, { layers: ['unidades-verde', 'unidades-cinza', 'grupos'] })[0];
+    const feature = map.queryRenderedFeatures(event.point, { layers: ['unidades-verde', 'unidades-cinza', 'grupos', 'grupo-unitario'] })[0];
     if (!feature) return;
     if (feature.properties.cluster_id !== undefined) {
       const zoom = await map.getSource('unidades').getClusterExpansionZoom(feature.properties.cluster_id);
       map.easeTo({ center: feature.geometry.coordinates, zoom: Math.max(zoom, map.getZoom() + 1) });
+    } else if (map.getZoom() < 14) {
+      map.easeTo({ center: feature.geometry.coordinates, zoom: 14 });
     } else {
       showUnit(feature.properties.cnes);
     }
   });
-  for (const layer of ['unidades-cinza', 'unidades-verde', 'grupos']) {
+  for (const layer of ['unidades-cinza', 'unidades-verde', 'grupos', 'grupo-unitario']) {
     map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
   }

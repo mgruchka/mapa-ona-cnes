@@ -4,6 +4,8 @@ O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência
 
 O filtro de tipo usa os nomes de serviço da base ONA. Para unidades sem vínculo, a compatibilidade é estimada pela classificação CNES, pelo tipo de unidade e por termos no nome. Ela ajuda a localizar possíveis prestadores desse serviço e não representa acreditação ou comprovação de que o serviço é oferecido. A visão estadual carrega `webapp/data/estado_todos.json`, gerado pelo exportador.
 
+Até o zoom 14, todos os marcadores aparecem como círculos azuis de agrupamento, inclusive grupos de uma unidade. A partir desse zoom, aparecem os pontos individuais cinza e verde.
+
 ## Validação das coordenadas
 
 O exportador compara cada ponto com o polígono do município informado no CNES, usando a [malha municipal 2024 do IBGE](https://servicodados.ibge.gov.br/api/v3/malhas/estados/35?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao=municipio), salva em `data/malha_sp_ibge.geojson`. Pontos fora do polígono por menos de 2 km permanecem devido à resolução da malha e às divisas municipais. Quando a distância é maior, o ponto só é corrigido se outra unidade no mesmo município, CEP, logradouro e número tiver coordenadas dentro do polígono e as referências concordarem entre si. Os demais pontos ficam sem marcador preciso. O relatório `data/revisao_coordenadas.csv` registra as correções e omissões para revisão manual. Os CSVs originais não são alterados.
@@ -33,6 +35,14 @@ Para testar novamente a importação dos CSVs no PostgreSQL sem alterar as tabel
 ```
 
 O teste carrega os arquivos em tabelas temporárias, verifica as contagens e termina com `ROLLBACK`. O script `sql/02_carga.sql` impede uma nova carga completa enquanto houver vínculos revisados no banco.
+
+Para alinhar o Power BI ao recorte e às coordenadas validadas do site, execute após `python scripts/exportar_site.py`:
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -W -h 127.0.0.1 -U postgres -d ona_cnes -f sql/07_sincronizar_mapa.sql
+```
+
+Esse script importa `data/cnes_mapa.csv` para a tabela derivada `cnes_mapa` e atualiza as views `bi_estabelecimentos` e `bi_municipios`. As tabelas originais CNES, ONA e de vínculos permanecem como fonte. O projeto Power BI continua conectado às mesmas views do PostgreSQL e deve ser atualizado no Power BI Desktop após a carga.
 
 A resolução automática dos pendentes exige município igual e `similaridade_nome >= 0,70`. Entre candidatos elegíveis, escolhe o maior escore. Empates no maior escore e casos sem candidato elegível permanecem pendentes. A similaridade é calculada entre o nome ONA e o nome fantasia CNES. O pareamento por nome pode associar CNPJs diferentes; a regra e suas limitações devem acompanhar qualquer apresentação dos números.
 

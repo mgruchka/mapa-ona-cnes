@@ -15,21 +15,13 @@ SELECT c.cnes, c.competencia, c.cnpj, c.nome_fantasia, c.nome_empresarial,
        c.complemento, c.cep,
        concat_ws(', ', nullif(c.logradouro, ''), nullif(c.numero, ''),
                  nullif(c.municipio, ''), 'SP', 'Brasil') AS localizacao,
-       CASE WHEN c.latitude ~ '^-?[0-9]+([.][0-9]+)?$'
-                 AND c.longitude ~ '^-?[0-9]+([.][0-9]+)?$'
-                 AND c.latitude::numeric BETWEEN -25.4 AND -19.7
-                 AND c.longitude::numeric BETWEEN -53.2 AND -44.1
-            THEN c.latitude::double precision END AS latitude_mapa,
-       CASE WHEN c.latitude ~ '^-?[0-9]+([.][0-9]+)?$'
-                 AND c.longitude ~ '^-?[0-9]+([.][0-9]+)?$'
-                 AND c.latitude::numeric BETWEEN -25.4 AND -19.7
-                 AND c.longitude::numeric BETWEEN -53.2 AND -44.1
-            THEN c.longitude::double precision END AS longitude_mapa,
+       m.latitude_mapa, m.longitude_mapa,
        CASE WHEN a.cnes IS NULL THEN 'Sem vínculo ONA confirmado'
             ELSE 'Acreditação ONA identificada' END AS situacao_ona,
        COALESCE(a.servicos_acreditados, 0) AS servicos_acreditados,
        a.servicos_ona
 FROM cnes_estabelecimentos_sp c
+JOIN cnes_mapa m ON m.cnes = c.cnes
 LEFT JOIN acreditacao a ON a.cnes = c.cnes;
 
 CREATE OR REPLACE VIEW bi_servicos_ona AS
