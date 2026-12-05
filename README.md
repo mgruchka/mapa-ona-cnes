@@ -16,6 +16,8 @@ python scripts/exportar_site.py
 
 O exportador lê `data/vinculos_ona_cnes_revisados.csv` quando disponível e inclui somente linhas com `status=confirmado`. Os arquivos em `webapp/data/` contêm apenas nome, tipo, endereço, CEP, coordenadas e serviços vinculados. O site não se conecta ao PostgreSQL nem contém sua senha. Os arquivos CSV e XLSX em `data/` são versionados com Git LFS; instale o Git LFS antes de clonar para receber os arquivos completos.
 
+Na versão `v2`, o mapa exclui categorias CNES de gestão, regulação, vigilância, prevenção sem atendimento direto, laboratório de prótese dentária e verificação de óbito. Farmácias ficam somente quando o nome fantasia ou empresarial contém `manipul`, indicando manipulação. Centrais de abastecimento ficam somente quando o nome indica esterilização ou processamento de produtos ou roupas. A seleção usa `NOVA_CLASSIFICACAO_ESTABELECIMENTOS`, `TIPO_UNIDADE` e o nome no exportador. Os demais serviços permanecem no mapa, inclusive atenção primária, ambulatórios, hospitais, laboratórios, imunização e serviços de apoio, previstos pela [ONA para OPSS e Selo de Qualificação](https://ona.org.br/jornadas/acreditacao/sobre). O cadastro CNES serve para filtrar o mapa e não atesta a elegibilidade individual de cada estabelecimento.
+
 Para testar novamente a importação dos CSVs no PostgreSQL sem alterar as tabelas existentes, execute na raiz do projeto:
 
 ```powershell

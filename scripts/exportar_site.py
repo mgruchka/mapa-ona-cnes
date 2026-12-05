@@ -5,6 +5,7 @@ import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
+import unicodedata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,30 @@ ona = read_csv(DATA_DIR / "mapa_acreditacao.csv")
 links_path = DATA_DIR / "vinculos_ona_cnes_revisados.csv"
 links = read_csv(links_path if links_path.exists() else DATA_DIR / "vinculos_ona_cnes_propostos.csv")
 cnes = read_csv(DATA_DIR / "cnes_estabelecimentos_sp.csv")
+# Classes administrativas ou sem prestação direta de serviços de saúde ao paciente.
+EXCLUDED_CLASSES = {"002", "003", "005", "013", "020", "021", "024"}
+EXCLUDED_TYPES = {"50", "60", "68", "74", "81", "82", "83"}
+
+
+def normalized_name(row):
+    name = f"{row['NOME_FANTASIA']} {row['NOME_EMPRESARIAL']}".upper()
+    return "".join(char for char in unicodedata.normalize("NFKD", name)
+                   if not unicodedata.combining(char))
+
+
+def eligible_for_map(row):
+    classification = row["NOVA_CLASSIFICACAO_ESTABELECIMENTOS"].split(" - ", 1)[0]
+    unit_type = row["TIPO_UNIDADE"].split(" - ", 1)[0]
+    if classification == "009" or unit_type == "43":
+        return "MANIPUL" in normalized_name(row)
+    if classification == "004" or unit_type == "84":
+        name = normalized_name(row)
+        return any(term in name for term in ("ESTERILIZ", "PROCESSAMENTO DE PRODUTOS",
+                                             "LAVANDERIA", "PROCESSAMENTO DE ROUPA"))
+    return classification not in EXCLUDED_CLASSES and unit_type not in EXCLUDED_TYPES
+
+
+cnes = [row for row in cnes if eligible_for_map(row)]
 services = defaultdict(list)
 for link in links:
     if link["status"] != "confirmado":
@@ -84,4 +109,4 @@ for municipality, establishments in sorted(municipalities.items()):
     json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
 )
 print(f"{len(index)} municipios, {len(cnes)} estabelecimentos, "
-      f"{sum(bool(items) for items in services.values())} unidades acreditadas")
+      f"{sum(bool(services[row['CNES']]) for row in cnes)} unidades acreditadas")

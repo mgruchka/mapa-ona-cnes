@@ -39,30 +39,26 @@ map.on('load', () => {
   map.addSource('municipios', { type: 'geojson', data: collection([]) });
   map.addSource('unidades', { type: 'geojson', data: collection([]), cluster: true, clusterRadius: 42, clusterMaxZoom: 13 });
   map.addLayer({ id: 'municipios', type: 'circle', source: 'municipios', paint: {
-    'circle-color': '#18654b', 'circle-opacity': .78,
-    'circle-radius': ['interpolate', ['linear'], ['get', 'total'], 1, 7, 30000, 28],
-    'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5
+    'circle-color': '#18654b', 'circle-opacity': .96,
+    'circle-radius': ['interpolate', ['linear'], ['get', 'total'], 1, 10, 30000, 30],
+    'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
   map.addLayer({ id: 'grupos', type: 'circle', source: 'unidades', filter: ['has', 'point_count'], paint: {
-    'circle-color': '#2d6256', 'circle-radius': ['step', ['get', 'point_count'], 16, 100, 23, 1000, 30],
-    'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5
+    'circle-color': '#2d6256', 'circle-opacity': .96,
+    'circle-radius': ['step', ['get', 'point_count'], 18, 100, 25, 1000, 32],
+    'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
   map.addLayer({ id: 'grupo-contagem', type: 'symbol', source: 'unidades', filter: ['has', 'point_count'], layout: {
     'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12
   }, paint: { 'text-color': '#fff' } });
   map.addLayer({ id: 'unidades', type: 'circle', source: 'unidades', filter: ['!', ['has', 'point_count']], paint: {
     'circle-color': ['case', ['==', ['get', 'acreditado'], 1], '#16834b', '#687d81'],
-    'circle-radius': ['case', ['==', ['get', 'acreditado'], 1], 7, 5],
-    'circle-opacity': .85, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1
+    'circle-radius': 10,
+    'circle-opacity': .96, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
   map.on('click', 'municipios', event => { elements.municipio.value = event.features[0].properties.municipio; selectMunicipality(); });
   map.on('click', 'unidades', event => showUnit(event.features[0].properties.cnes));
-  map.on('click', 'grupos', async event => {
-    const feature = event.features[0];
-    const zoom = await map.getSource('unidades').getClusterExpansionZoom(feature.properties.cluster_id);
-    map.easeTo({ center: feature.geometry.coordinates, zoom });
-  });
-  for (const layer of ['municipios', 'unidades', 'grupos']) {
+  for (const layer of ['municipios', 'unidades']) {
     map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
   }
