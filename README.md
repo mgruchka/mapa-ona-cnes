@@ -14,7 +14,7 @@ python scripts/resolver_pendentes.py
 python scripts/exportar_site.py
 ```
 
-O exportador lê `data/vinculos_ona_cnes_revisados.csv` quando disponível e inclui somente linhas com `status=confirmado`. Os arquivos em `webapp/data/` contêm apenas nome, tipo, endereço, CEP, coordenadas e serviços vinculados. O site não se conecta ao PostgreSQL nem contém sua senha.
+O exportador lê `data/vinculos_ona_cnes_revisados.csv` quando disponível e inclui somente linhas com `status=confirmado`. Os arquivos em `webapp/data/` contêm apenas nome, tipo, endereço, CEP, coordenadas e serviços vinculados. O site não se conecta ao PostgreSQL nem contém sua senha. Os arquivos CSV e XLSX em `data/` são versionados com Git LFS; instale o Git LFS antes de clonar para receber os arquivos completos.
 
 Para testar novamente a importação dos CSVs no PostgreSQL sem alterar as tabelas existentes, execute na raiz do projeto:
 
@@ -44,7 +44,7 @@ Abra `http://localhost:8765/`. Para testar a maior cidade diretamente, abra `htt
 
 ## Publicar no GitHub Pages
 
-Este repositório usa o workflow `.github/workflows/pages.yml` para publicar somente `webapp/`. Em **Settings → Pages**, selecione **GitHub Actions** como fonte. Um push para `main` enviará o site para o endereço exibido pelo GitHub. Os CSVs e XLSX originais estão excluídos de novos commits pelo `.gitignore`. Os dados do painel em `webapp/data/` serão públicos.
+Este repositório usa o workflow `.github/workflows/pages.yml` para publicar somente `webapp/`. Em **Settings → Pages**, selecione **GitHub Actions** como fonte. Um push para `main` enviará o site para o endereço exibido pelo GitHub. Os CSVs e XLSX em `data/` são versionados com Git LFS e ficarão disponíveis no repositório. Os dados do painel em `webapp/data/` serão públicos.
 
 O mapa usa MapLibre GL JS incluído em `webapp/vendor/` e mosaicos do OpenStreetMap. Preserve a atribuição exibida no mapa. Para uma apresentação, abra o link publicado antes e confirme que os mosaicos carregam.
 

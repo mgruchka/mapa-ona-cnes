@@ -1,5 +1,3 @@
-*.csv
-*.xlsx
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 **/.pbi/unappliedChanges.json
