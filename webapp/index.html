@@ -6,6 +6,7 @@
   <title>Estabelecimentos de saúde e acreditação ONA em SP</title>
   <link href="vendor/maplibre-gl.css" rel="stylesheet">
   <link href="style.css" rel="stylesheet">
+  <link href="layout.css" rel="stylesheet">
 </head>
 <body>
   <header>
@@ -13,7 +14,7 @@
     <p>Estabelecimentos ativos no CNES, competência 202609. Vínculos ONA vigentes em 05/12/2026.</p>
   </header>
   <main>
-    <aside class="controls">
+    <aside id="filtros" class="controls">
       <label for="municipio">Município</label>
       <select id="municipio"><option value="">Visão estadual</option></select>
       <div class="stats" aria-live="polite">
@@ -28,10 +29,13 @@
       <p id="aviso" class="notice" role="status">Carregando a visão estadual…</p>
       <div id="lista" class="list"></div>
     </aside>
+    <div class="resize-handle" id="resize-controls" role="separator" aria-label="Ajustar largura dos filtros" aria-controls="filtros" aria-orientation="vertical" tabindex="0"></div>
     <section class="map-area" aria-label="Mapa dos estabelecimentos">
       <div id="mapa"></div>
+      <button id="fullscreen-map" class="fullscreen-button" type="button" aria-label="Abrir mapa em tela cheia" title="Abrir mapa em tela cheia">⛶ Tela cheia</button>
       <div class="legend"><span class="dot green"></span> Vínculo ONA identificado <span class="dot gray"></span> Sem vínculo identificado <span class="dot blue"></span> Grupo de pontos</div>
     </section>
+    <div class="resize-handle" id="resize-details" role="separator" aria-label="Ajustar largura das informações" aria-controls="detalhes" aria-orientation="vertical" tabindex="0"></div>
     <aside id="detalhes" class="details" aria-live="polite">
       <h2>Detalhes da unidade</h2>
       <p>Selecione um ponto ou uma unidade da lista.</p>

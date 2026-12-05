@@ -4,6 +4,8 @@ O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência
 
 O filtro de tipo usa os nomes de serviço da base ONA. Para unidades sem vínculo, a compatibilidade é estimada pela classificação CNES, pelo tipo de unidade e por termos no nome. Ela ajuda a localizar possíveis prestadores desse serviço e não representa acreditação ou comprovação de que o serviço é oferecido. A visão estadual carrega `webapp/data/estado_todos.json`, gerado pelo exportador.
 
+Na versão `v3`, arraste as divisórias entre filtros, mapa e informações para ajustar as larguras. As divisórias também respondem às setas do teclado quando recebem foco. O botão **Tela cheia** expande o mapa; pressione Esc ou use o mesmo botão para voltar.
+
 ## Atualizar os dados do site
 
 Na raiz do projeto, execute:

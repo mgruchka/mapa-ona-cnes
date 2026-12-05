@@ -204,3 +204,80 @@ elements.municipio.addEventListener('change', selectMunicipality);
 elements.busca.addEventListener('input', updateResults);
 elements['so-acreditados'].addEventListener('change', updateResults);
 elements['servico-ona'].addEventListener('change', updateResults);
+
+const main = document.querySelector('main');
+const mapArea = document.querySelector('.map-area');
+const fullscreenButton = document.getElementById('fullscreen-map');
+
+new ResizeObserver(() => map.resize()).observe(mapArea);
+
+function resizePane(side, requestedWidth) {
+  const otherPane = document.getElementById(side === 'controls' ? 'detalhes' : 'filtros');
+  const handle = document.getElementById(side === 'controls' ? 'resize-controls' : 'resize-details');
+  const maximum = Math.max(220, main.clientWidth - otherPane.getBoundingClientRect().width - 320 - 16);
+  const width = Math.min(maximum, Math.max(220, requestedWidth));
+  main.style.setProperty(side === 'controls' ? '--controls-width' : '--details-width', `${width}px`);
+  handle.setAttribute('aria-valuemin', '220');
+  handle.setAttribute('aria-valuemax', String(Math.round(maximum)));
+  handle.setAttribute('aria-valuenow', String(Math.round(width)));
+}
+
+for (const [side, handleId, paneId] of [
+  ['controls', 'resize-controls', 'filtros'],
+  ['details', 'resize-details', 'detalhes']
+]) {
+  const handle = document.getElementById(handleId);
+  const pane = document.getElementById(paneId);
+  handle.setAttribute('aria-valuenow', String(Math.round(pane.getBoundingClientRect().width)));
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    const startX = event.clientX;
+    const startWidth = pane.getBoundingClientRect().width;
+    handle.setPointerCapture(event.pointerId);
+    document.body.classList.add('resizing');
+    const move = moveEvent => {
+      const difference = moveEvent.clientX - startX;
+      resizePane(side, startWidth + (side === 'controls' ? difference : -difference));
+    };
+    const finish = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', finish);
+      handle.removeEventListener('pointercancel', finish);
+      handle.removeEventListener('lostpointercapture', finish);
+      document.body.classList.remove('resizing');
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+    handle.addEventListener('lostpointercapture', finish);
+  });
+  handle.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const direction = event.key === 'ArrowRight' ? 1 : -1;
+    resizePane(side, pane.getBoundingClientRect().width + (side === 'controls' ? direction : -direction) * 24);
+  });
+}
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 1000) return;
+  resizePane('controls', document.getElementById('filtros').getBoundingClientRect().width);
+  resizePane('details', document.getElementById('detalhes').getBoundingClientRect().width);
+});
+
+if (!mapArea.requestFullscreen) fullscreenButton.hidden = true;
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === mapArea) await document.exitFullscreen();
+    else await mapArea.requestFullscreen();
+  } catch (error) {
+    setStatus(`Não foi possível abrir o mapa em tela cheia: ${error.message}`);
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const expanded = document.fullscreenElement === mapArea;
+  fullscreenButton.textContent = expanded ? 'Sair da tela cheia' : '⛶ Tela cheia';
+  fullscreenButton.setAttribute('aria-label', expanded ? 'Sair da tela cheia' : 'Abrir mapa em tela cheia');
+  map.resize();
+});
