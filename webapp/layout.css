@@ -1,0 +1,84 @@
+main {
+  --controls-width: 320px;
+  --details-width: 320px;
+  grid-template-columns: var(--controls-width) 8px minmax(320px, 1fr) 8px var(--details-width);
+}
+
+.controls,
+.details,
+.map-area {
+  min-width: 0;
+}
+
+.stats div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resize-handle {
+  position: relative;
+  z-index: 2;
+  background: #e7f0e9;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 35%;
+  bottom: 35%;
+  left: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: #8ca99a;
+}
+
+.resize-handle:hover,
+.resize-handle:focus-visible {
+  background: #c6e1d0;
+  outline: 2px solid #16834b;
+  outline-offset: -2px;
+}
+
+body.resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.fullscreen-button {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  padding: 9px 12px;
+  border: 1px solid #aebfb4;
+  border-radius: 6px;
+  background: #fff;
+  color: #15322b;
+  box-shadow: 0 1px 6px #0003;
+  cursor: pointer;
+  font: inherit;
+  font-size: .85rem;
+}
+
+.fullscreen-button:hover,
+.fullscreen-button:focus-visible {
+  background: #edf4ee;
+}
+
+.map-area:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #fff;
+}
+
+@media (max-width: 1000px) {
+  main {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .resize-handle {
+    display: none;
+  }
+}

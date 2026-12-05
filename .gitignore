@@ -4,3 +4,4 @@
 .env
 preview-site.png
 desktop.ini
+__pycache__/
