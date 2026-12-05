@@ -46,7 +46,6 @@ def eligible_for_map(row):
     return classification not in EXCLUDED_CLASSES and unit_type not in EXCLUDED_TYPES
 
 
-cnes = [row for row in cnes if eligible_for_map(row)]
 services = defaultdict(list)
 for link in links:
     if link["status"] != "confirmado":
@@ -58,6 +57,8 @@ for link in links:
         "certificacao": record["Certificação"].strip(),
         "validade": record["Validade"],
     })
+
+cnes = [row for row in cnes if eligible_for_map(row) or services[row["CNES"]]]
 
 
 def coordinate(row):
