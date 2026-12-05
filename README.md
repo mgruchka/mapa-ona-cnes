@@ -16,6 +16,14 @@ python scripts/exportar_site.py
 
 O exportador lê `data/vinculos_ona_cnes_revisados.csv` quando disponível e inclui somente linhas com `status=confirmado`. Os arquivos em `webapp/data/` contêm apenas nome, tipo, endereço, CEP, coordenadas e serviços vinculados. O site não se conecta ao PostgreSQL nem contém sua senha.
 
+Para testar novamente a importação dos CSVs no PostgreSQL sem alterar as tabelas existentes, execute na raiz do projeto:
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -W -h 127.0.0.1 -U postgres -d ona_cnes -f sql/06_testar_carga.sql
+```
+
+O teste carrega os arquivos em tabelas temporárias, verifica as contagens e termina com `ROLLBACK`. O script `sql/02_carga.sql` impede uma nova carga completa enquanto houver vínculos revisados no banco.
+
 A resolução automática dos pendentes exige município igual e `similaridade_nome >= 0,70`. Entre candidatos elegíveis, escolhe o maior escore. Empates no maior escore e casos sem candidato elegível permanecem pendentes. A similaridade é calculada entre o nome ONA e o nome fantasia CNES. O pareamento por nome pode associar CNPJs diferentes; a regra e suas limitações devem acompanhar qualquer apresentação dos números.
 
 ## Revisar vínculos pendentes
