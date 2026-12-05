@@ -23,7 +23,7 @@
       <label for="busca">Buscar estabelecimento</label>
       <input id="busca" type="search" placeholder="Nome, CNES ou endereço" disabled>
       <label class="checkbox"><input id="so-acreditados" type="checkbox" disabled> Só com vínculo ONA confirmado</label>
-      <label for="servico-ona">Tipo de serviço ONA</label>
+      <label for="servico-ona">Tipo de serviço ONA ou compatível</label>
       <select id="servico-ona" disabled><option value="">Todos os serviços</option></select>
       <p id="aviso" class="notice" role="status">Carregando a visão estadual…</p>
       <div id="lista" class="list"></div>
@@ -37,7 +37,7 @@
       <p>Selecione um ponto ou uma unidade da lista.</p>
     </aside>
   </main>
-  <footer>Fontes: CNES (setembro de 2026) e Mapa da Acreditação ONA (consulta de 05/12/2026). Verde indica vínculo identificado e vigente por CNPJ ou por município e similaridade de nome de ao menos 0,70. Ausência de vínculo não comprova ausência de acreditação. Mapa-base © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</footer>
+  <footer>Fontes: CNES (setembro de 2026) e Mapa da Acreditação ONA (consulta de 05/12/2026). Verde indica vínculo identificado e vigente por CNPJ ou por município e similaridade de nome de ao menos 0,70. O filtro de serviço também mostra unidades sem vínculo cuja categoria CNES ou nome sugere compatibilidade. Ausência de vínculo não comprova ausência de acreditação. Mapa-base © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</footer>
   <script type="module" src="app.js"></script>
 </body>
 </html>

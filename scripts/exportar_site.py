@@ -34,6 +34,11 @@ def normalized_name(row):
                    if not unicodedata.combining(char))
 
 
+def normalize(text):
+    return "".join(char for char in unicodedata.normalize("NFKD", text.upper())
+                   if not unicodedata.combining(char))
+
+
 def eligible_for_map(row):
     classification = row["NOVA_CLASSIFICACAO_ESTABELECIMENTOS"].split(" - ", 1)[0]
     unit_type = row["TIPO_UNIDADE"].split(" - ", 1)[0]
@@ -63,6 +68,60 @@ for link in links:
     })
 
 cnes = [row for row in cnes if eligible_for_map(row) or services[row["CNES"]]]
+service_names = sorted({item["servico"] for items in services.values() for item in items})
+
+
+def service_category(label):
+    name = normalize(label)
+    terms = (
+        ("ATENCAO PRIMARIA", "aps"), ("HOSPITAL DIA", "hospital"),
+        ("PRE HOSPITALAR", "prehospitalar"), ("PRE-HOSPITALAR", "prehospitalar"),
+        ("HOSPITALAR", "hospital"), ("AMBULATOR", "ambulatorio"),
+        ("LABORATOR", "laboratorio"), ("DIAGNOSTICO POR IMAGEM", "imagem"),
+        ("PRONTO ATENDIMENTO", "pronto"), ("ATENCAO DOMICILIAR", "domiciliar"),
+        ("ONCOLOG", "oncologia"), ("OFTALMOLOG", "oftalmologia"),
+        ("HEMOTERAP", "hemoterapia"), ("HIPERBARIC", "hiperbarica"),
+        ("ANATOMIA PATOLOGICA", "patologia"), ("TELESSAUDE", "telessaude"),
+        ("ODONTOLOG", "odontologia"), ("SAUDE MENTAL", "mental"),
+        ("IMUNIZ", "imunizacao"), ("ILPI", "ilpi"),
+        ("LONGA PERMANENCIA", "ilpi"), ("HIGIENIZ", "higienizacao"),
+        ("NUTRICAO", "nutricao"), ("DIETOTERAP", "nutricao"),
+        ("MANIPULACAO", "manipulacao"), ("PROCESSAMENTO DE ROUP", "roupas"),
+        ("PROCESSAMENTO DE PRODUTOS", "esterilizacao"),
+        ("ENDOSCOP", "endoscopia"),
+    )
+    return next((category for term, category in terms if term in name), name)
+
+
+def cnes_categories(row):
+    classification = row["NOVA_CLASSIFICACAO_ESTABELECIMENTOS"].split(" - ", 1)[0]
+    unit_type = row["TIPO_UNIDADE"].split(" - ", 1)[0]
+    categories = set({
+        "001": {"aps"}, "006": {"hospital"}, "007": {"hospital"},
+        "008": {"pronto"}, "009": {"manipulacao"},
+        "010": {"hemoterapia"}, "011": {"telessaude"},
+        "012": {"domiciliar"}, "014": {"ilpi"},
+        "015": {"ambulatorio"}, "016": {"ambulatorio"},
+        "017": {"mental"}, "018": {"laboratorio", "imagem"},
+        "019": {"ambulatorio"}, "022": {"laboratorio"},
+        "025": {"imunizacao"}, "026": {"hospital"},
+    }.get(classification, set()))
+    categories.update({"42": {"prehospitalar"}, "69": {"hemoterapia"},
+                       "75": {"telessaude"}}.get(unit_type, set()))
+    name = normalized_name(row)
+    for term, category in (("ONCOLOG", "oncologia"), ("OFTALMOLOG", "oftalmologia"),
+                           ("ODONTO", "odontologia"), ("DENT", "odontologia"),
+                           ("HEMOTERAP", "hemoterapia"), ("HIPERBAR", "hiperbarica"),
+                           ("PATOLOG", "patologia"), ("ENDOSCOP", "endoscopia"),
+                           ("NUTRIC", "nutricao"), ("DIETOTERAP", "nutricao"),
+                           ("HIGIENIZ", "higienizacao"), ("MANIPUL", "manipulacao"),
+                           ("LAVAND", "roupas"), ("ESTERILIZ", "esterilizacao")):
+        if term in name:
+            categories.add(category)
+    return categories
+
+
+service_categories = {name: service_category(name) for name in service_names}
 
 
 def coordinate(row):
@@ -79,6 +138,7 @@ def coordinate(row):
 municipalities = defaultdict(list)
 for row in cnes:
     address = ", ".join(part for part in [row["LOGRADOURO"], row["NUMERO"]] if part)
+    categories = cnes_categories(row)
     municipalities[row["MUNICIPIO"]].append({
         "cnes": row["CNES"],
         "nome": row["NOME_FANTASIA"],
@@ -87,14 +147,16 @@ for row in cnes:
         "cep": row["CEP"],
         "coordenadas": coordinate(row),
         "servicos": services[row["CNES"]],
+        "compativeis": [name for name in service_names
+                        if service_categories[name] in categories],
     })
 
 
 index = []
-state_accredited = []
+state_establishments = []
 for municipality, establishments in sorted(municipalities.items()):
-    state_accredited.extend({**row, "municipio": municipality}
-                            for row in establishments if row["servicos"])
+    state_establishments.extend({**row, "municipio": municipality}
+                                for row in establishments)
     file_name = hashlib.sha1(municipality.encode("utf-8")).hexdigest()[:12] + ".json"
     positioned = [row["coordenadas"] for row in establishments if row["coordenadas"]]
     center = [
@@ -116,8 +178,8 @@ for municipality, establishments in sorted(municipalities.items()):
 (OUTPUT / "municipios.json").write_text(
     json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
 )
-(OUTPUT / "estado_ona.json").write_text(
-    json.dumps(state_accredited, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+(OUTPUT / "estado_todos.json").write_text(
+    json.dumps(state_establishments, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
 )
 print(f"{len(index)} municipios, {len(cnes)} estabelecimentos, "
       f"{sum(bool(services[row['CNES']]) for row in cnes)} unidades acreditadas")

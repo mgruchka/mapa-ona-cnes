@@ -1,6 +1,8 @@
 # Painel público ONA × CNES em São Paulo
 
-O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência 202609 e os vínculos ONA confirmados e vigentes em 05/12/2026. A visão estadual mostra todas as unidades com vínculo ONA confirmado e permite filtrar pelo tipo de serviço registrado na base ONA. A seleção de um município carrega seus estabelecimentos, com busca, filtro de acreditação, filtro de serviço ONA e detalhes por unidade. As seis unidades com coordenadas insuficientes continuam acessíveis na lista municipal.
+O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência 202609 e os vínculos ONA confirmados e vigentes em 05/12/2026. A visão estadual mostra todas as unidades do recorte CNES, permite navegar pelos grupos com zoom e filtrar vínculos ONA ou tipo de serviço. A seleção de um município mantém as mesmas ferramentas. As seis unidades com coordenadas insuficientes continuam acessíveis na lista.
+
+O filtro de tipo usa os nomes de serviço da base ONA. Para unidades sem vínculo, a compatibilidade é estimada pela classificação CNES, pelo tipo de unidade e por termos no nome. Ela ajuda a localizar possíveis prestadores desse serviço e não representa acreditação ou comprovação de que o serviço é oferecido. A visão estadual carrega `webapp/data/estado_todos.json`, gerado pelo exportador.
 
 ## Atualizar os dados do site
 

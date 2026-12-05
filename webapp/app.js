@@ -3,7 +3,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 const elements = Object.fromEntries(['municipio', 'total', 'acreditados', 'busca', 'so-acreditados', 'servico-ona', 'aviso', 'lista', 'detalhes'].map(id => [id, document.getElementById(id)]));
 const numberFormat = new Intl.NumberFormat('pt-BR');
 let municipalities = [];
-let stateAccredited = [];
+let stateEstablishments = [];
 let establishments = [];
 let byCnes = new Map();
 let selection = 0;
@@ -48,8 +48,17 @@ map.on('load', () => {
     'circle-color': '#16834b', 'circle-radius': 10,
     'circle-opacity': .97, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2
   }});
-  for (const layer of ['unidades-cinza', 'unidades-verde']) {
-    map.on('click', layer, event => showUnit(event.features[0].properties.cnes));
+  map.on('click', async event => {
+    const feature = map.queryRenderedFeatures(event.point, { layers: ['unidades-verde', 'unidades-cinza', 'grupos'] })[0];
+    if (!feature) return;
+    if (feature.properties.cluster_id !== undefined) {
+      const zoom = await map.getSource('unidades').getClusterExpansionZoom(feature.properties.cluster_id);
+      map.easeTo({ center: feature.geometry.coordinates, zoom: Math.max(zoom, map.getZoom() + 1) });
+    } else {
+      showUnit(feature.properties.cnes);
+    }
+  });
+  for (const layer of ['unidades-cinza', 'unidades-verde', 'grupos']) {
     map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
   }
@@ -69,10 +78,10 @@ async function loadIndex() {
     }
     elements.total.textContent = numberFormat.format(municipalities.reduce((sum, item) => sum + item.total, 0));
     elements.acreditados.textContent = numberFormat.format(municipalities.reduce((sum, item) => sum + item.acreditados, 0));
-    const stateResponse = await fetch('data/estado_ona.json');
+    const stateResponse = await fetch('data/estado_todos.json');
     if (!stateResponse.ok) throw new Error(`HTTP ${stateResponse.status}`);
-    stateAccredited = await stateResponse.json();
-    const services = [...new Set(stateAccredited.flatMap(row => row.servicos.map(service => service.servico.trim())))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    stateEstablishments = await stateResponse.json();
+    const services = [...new Set(stateEstablishments.flatMap(row => row.servicos.map(service => service.servico.trim())))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     for (const service of services) {
       const option = document.createElement('option');
       option.value = service;
@@ -99,12 +108,12 @@ async function selectMunicipality() {
   byCnes = new Map();
   elements.busca.value = '';
   elements.busca.disabled = false;
-  elements['so-acreditados'].checked = !item;
-  elements['so-acreditados'].disabled = !item;
+  elements['so-acreditados'].checked = false;
+  elements['so-acreditados'].disabled = false;
   elements.lista.replaceChildren();
   map.getSource('unidades').setData(collection([]));
   if (!item) {
-    establishments = stateAccredited;
+    establishments = stateEstablishments;
     byCnes = new Map(establishments.map(row => [row.cnes, row]));
     elements.total.textContent = numberFormat.format(municipalities.reduce((sum, entry) => sum + entry.total, 0));
     elements.acreditados.textContent = numberFormat.format(municipalities.reduce((sum, entry) => sum + entry.acreditados, 0));
@@ -132,7 +141,9 @@ function updateResults() {
   const accreditedOnly = elements['so-acreditados'].checked;
   const selectedService = elements['servico-ona'].value;
   const rows = establishments.filter(row => (!accreditedOnly || row.servicos.length) &&
-    (!selectedService || row.servicos.some(service => service.servico.trim() === selectedService)) &&
+    (!selectedService || (row.servicos.length
+      ? row.servicos.some(service => service.servico.trim() === selectedService)
+      : row.compativeis.includes(selectedService))) &&
     (!search || `${row.nome} ${row.cnes} ${row.endereco} ${row.municipio || ''}`.toLocaleLowerCase('pt-BR').includes(search)));
   map.getSource('unidades').setData(unitFeatures(rows));
   const missing = rows.filter(row => !row.coordenadas).length;
@@ -170,6 +181,11 @@ function showUnit(cnes) {
     const paragraph = document.createElement('p');
     paragraph.textContent = 'Sem vínculo ONA identificado nesta consulta.';
     panel.append(paragraph);
+    if (elements['servico-ona'].value && row.compativeis.includes(elements['servico-ona'].value)) {
+      const compatibility = document.createElement('p');
+      compatibility.textContent = `Tipo CNES compatível com ${elements['servico-ona'].value}. Compatibilidade estimada pelo cadastro, sem certificação ONA identificada.`;
+      panel.append(compatibility);
+    }
   }
   for (const service of row.servicos) {
     const section = document.createElement('div');
@@ -181,7 +197,7 @@ function showUnit(cnes) {
     }
     panel.append(section);
   }
-  if (row.coordenadas) map.easeTo({ center: row.coordenadas, zoom: Math.max(map.getZoom(), 14) });
+  if (row.coordenadas) map.easeTo({ center: row.coordenadas, zoom: Math.max(map.getZoom() + 1, 16) });
 }
 
 elements.municipio.addEventListener('change', selectMunicipality);
