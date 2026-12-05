@@ -48,4 +48,4 @@ Este repositório usa o workflow `.github/workflows/pages.yml` para publicar som
 
 O mapa usa MapLibre GL JS incluído em `webapp/vendor/` e mosaicos do OpenStreetMap. Preserve a atribuição exibida no mapa. Para uma apresentação, abra o link publicado antes e confirme que os mosaicos carregam.
 
-O projeto Power BI em `powerbi/` permanece disponível para edição local. O site em `webapp/` é a versão publicável com conta pessoal.
+O projeto Power BI em `powerbi/` permanece disponível para edição local.
