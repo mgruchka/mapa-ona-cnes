@@ -1,5 +1,10 @@
 # Mapeamento ONA × CNES em São Paulo
 
+https://mgruchka.github.io/mapa-ona-cnes/
+
+<img width="1263" height="642" alt="image" src="https://github.com/user-attachments/assets/eba52192-3121-40df-ab5e-a1c9fa9b438d" />
+
+
 O site em `webapp/` mostra os estabelecimentos CNES ativos em SP na competência 202609 e os vínculos ONA confirmados e vigentes em 05/12/2026. A visão estadual mostra todas as unidades do recorte CNES, permite navegar pelos grupos com zoom e filtrar vínculos ONA ou tipo de serviço. A seleção de um município mantém as mesmas ferramentas. As unidades sem informação de localização correta continuam acessíveis na lista e na busca.
 
 É importante ressaltar que os estabelecimentos divulgados publicamente pelo site da ONA não abrangem TODAS as OPSS acreditadas. Um exemplo claro é o Hospital Albert Einstein, em São Paulo, que possui acreditação mas não consta no mapa de acreditação oficial no site da organização. Ainda assim, o dataset oferecido contém 839 estabelecimentos no estado de São Paulo, dos quais 663 passaram pelos filtros de duplicação, confiabilidade de coordenadas e categoria de serviço.
